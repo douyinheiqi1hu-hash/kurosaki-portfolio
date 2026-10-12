@@ -1,0 +1,61 @@
+const { chromium } = require('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const assert = require('node:assert/strict');
+(async () => {
+  const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('http://127.0.0.1:5173/');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.opening')).display === 'flex');
+    await page.screenshot({ path: 'qa/opening.png' });
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.opening')).display === 'none');
+    assert.equal(await page.locator('.border-glow-card').count(), 7);
+    assert.equal(await page.locator('h1 .title-line').count(), 2);
+    await page.waitForFunction(() => !document.querySelector('video').paused);
+    await page.screenshot({ path: 'qa/motion-home.png' });
+    await page.getByRole('link', { name: '关于我', exact: true }).click();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#about .title-line')).transform === 'none');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.profile-glow')).opacity === '1');
+    const identity = await page.locator('.profile-glow').boundingBox();
+    await page.mouse.move(identity.x + identity.width - 3, identity.y + identity.height * .55);
+    await page.waitForFunction(() => +document.querySelector('.profile-glow').style.getPropertyValue('--edge-proximity') > 90);
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: 'qa/glow-profile.png' });
+    await page.mouse.move(identity.x + identity.width / 2, identity.y + identity.height / 2);
+    await page.waitForFunction(() => +document.querySelector('.profile-glow').style.getPropertyValue('--edge-proximity') < 5);
+    await page.getByRole('link', { name: '精选成果', exact: true }).click();
+    await page.locator('.project-glow').first().scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.image-curtain')).display === 'none');
+    const first = await page.locator('.project-glow').first().boundingBox();
+    await page.mouse.move(first.x + first.width - 3, first.y + first.height / 2);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: 'qa/glow-project.png' });
+    await page.locator('.honor-0').click(); await page.waitForSelector('dialog[open]'); await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: '教学成果', exact: true }).click();
+    assert.equal(await page.locator('.project-glow').count(), 1);
+    await page.locator('.feedback-card').click(); await page.waitForSelector('dialog[open]'); await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: '全部06', exact: true }).click();
+    assert.equal(await page.locator('.project-glow').count(), 6);
+    for (const section of ['strength', 'coaching', 'contact']) {
+      await page.locator('#' + section + ' h2').scrollIntoViewIfNeeded();
+      await page.waitForFunction(id => getComputedStyle(document.querySelector('#' + id + ' .title-line')).transform === 'none', section);
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('http://127.0.0.1:5173/');
+    assert.equal(await page.locator('.opening').isVisible(), false);
+    assert.equal(await page.locator('.image-curtain').first().isVisible(), false);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('http://127.0.0.1:5173/#about');
+    assert.equal(await page.locator('.opening').isVisible(), false);
+    await page.locator('.profile-glow').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.profile-glow')).transform === 'none');
+    await page.screenshot({ path: 'qa/motion-mobile.png' });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    assert.deepEqual(errors, []);
+    console.log('PASS: opening sequence, autoplay, seven glow cards, directional hover, section titles, filtered reveals, clickable cards, reduced motion, deep links and mobile layout.');
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exit(1); });
