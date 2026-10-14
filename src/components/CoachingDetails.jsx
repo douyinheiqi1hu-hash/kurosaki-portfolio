@@ -2,10 +2,10 @@ import React from 'react';
 import './CoachingDetails.css';
 
 const services = [
-  { name: '常规直接复盘', price: '60', tag: 'LIVE REVIEW', description: '约一小时，可看两个 CT 半场或 T 半场。' },
-  { name: '深度 Demo 复盘', price: '100', tag: 'DEEP ANALYSIS', description: '先单独看一遍 Demo 并备课，再按预约时间精讲，逐步拆解对局中的判断。' },
-  { name: '1 对 1 亲自教学', price: '80', unit: '/ 节课', tag: 'PERSONAL SESSION', description: '思路、道具、枪法、战术等定制内容，平均一个多小时。' },
-  { name: '五节课套餐', price: '388', tag: 'FIVE SESSIONS', description: '五节课程，赠送一次 Demo 复盘。', bonus: '含赠送复盘' },
+  { name: '常规直接复盘', price: '100', unit: '/ 小时', tag: 'LIVE REVIEW', description: '按小时计费，不按 Demo 数量计费，围绕实际对局问题进行复盘。' },
+  { name: '深度 Demo 复盘', price: '150', unit: '/ 小时', tag: 'DEEP ANALYSIS', description: '包含提前准备 + 一小时复盘。先单独观看 Demo 并备课，再按预约时间精讲。' },
+  { name: '1 对 1 亲自教学', price: '100', unit: '/ 小时', tag: 'PERSONAL SESSION', description: '按小时计费，定制思路、道具、枪法、战术等教学内容。' },
+  { name: '四节课套餐', price: '368', tag: 'FOUR SESSIONS', description: '四节课程，赠送一次 Demo 复盘。', bonus: '含赠送复盘' },
   { name: '练枪专属定制 + 后续指导', price: '188', tag: 'AIM TRAINING', description: '定制练枪与热身计划，不同阶段采用不同方式，每天观看练枪录像并指导。' },
 ];
 
@@ -35,7 +35,7 @@ export function BasicServices({ onConsult }) {
     </div>
     <div className="trial-banner">
       <div className="trial-price"><small>¥</small>10<span>录像试听</span></div>
-      <div className="trial-copy"><h4>先听一段，再决定下一步。</h4><p>¥10 可试听内部课录像；满意后补 ¥70，预约一节正式课。</p></div>
+      <div className="trial-copy"><h4>先听一段，再决定下一步。</h4><p>¥10 可试听内部课录像；满意后补 ¥90（合计 ¥100），预约一小时正式课。</p></div>
       <button className="button course-button" onClick={() => onConsult('¥10 内部课录像试听')}>咨询试听 <span aria-hidden="true">↗</span></button>
     </div>
   </div>;
