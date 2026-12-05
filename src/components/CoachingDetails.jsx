@@ -21,14 +21,19 @@ export function BasicServices({ onConsult }) {
     <div className="service-list">
       {services.map((service, index) => <article className="service-row" key={service.name}>
         <span className="service-number">0{index + 1}</span>
-        <div className="service-copy"><h4>{service.name}{service.bonus && <small>{service.bonus}</small>}</h4><p>{service.description}</p>
-          {service.review && <details className="review-method">
-            <summary>一把复盘会讲多久？</summary>
-            <p>我见过陪玩店的普通魔王教学收 140 元一小时，也见过 100 元一把、平均半小时的复盘。我给 S 以下玩家看一把，通常要一小时起步，按整把收费。比如一回合交了道具还是进不了点，我会带你进图走一遍，看问题出在落点、时机还是补枪位置</p>
-          </details>}
+        <div className="service-copy">
+          <h4>{service.name}{service.bonus && <small>{service.bonus}</small>}</h4>
+          <p>{service.description}</p>
         </div>
-        <div className="service-price" aria-label={`${service.price} 元${service.unit || ''}`}><span className="service-price-reveal"><small>¥</small>{service.price}<em>{service.unit}</em></span></div>
+        <div className="service-price">
+          <span className="service-price-reveal"><small>¥</small>{service.price}<em>{service.unit}</em></span>
+          {service.duration && <div className="service-duration"><span>{service.duration}</span></div>}
+        </div>
         <button className="service-consult" onClick={() => onConsult(service.name)} aria-label={`咨询${service.name}`}><span>咨询</span><i aria-hidden="true">↗</i></button>
+        {service.review && <div className="review-method">
+          <h5>一把复盘会讲多久？</h5>
+          <p>{service.review}</p>
+        </div>}
         <span className="service-rule" aria-hidden="true"/>
       </article>)}
     </div>

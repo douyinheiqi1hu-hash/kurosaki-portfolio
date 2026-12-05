@@ -4,8 +4,24 @@
 .course-links a { padding: 12px 15px; border: 1px solid #706557; font-size: 14px; color: #ffe2ca; }
 .course-links a:hover { border-color: #ffad72; }
 #basic-courses, #private-plans { scroll-margin-top: 110px; }
-.review-method { margin-top: .65rem; }
-.review-method summary, .plan-extras summary {
+.service-duration { font: 600 13px/1.5 "Microsoft YaHei", sans-serif; letter-spacing: 0; }
+.service-duration span {
+  display: inline-block;
+  padding: 4px 8px;
+  color: #ffcb9f;
+  background: #34271d;
+  border: 1px solid #765438;
+}
+.review-method {
+  grid-column: 2 / -1;
+  max-width: 850px;
+  padding: 15px 18px;
+  border-left: 2px solid #f5945a;
+  background: #2b231c;
+}
+.review-method h5 { margin: 0 0 6px; color: #ffc498; font-size: 16px; }
+.review-method p { margin: 0; color: #e4d7ca; font-size: 14px; line-height: 1.85; }
+.plan-extras summary {
   color: #ffc498;
   cursor: pointer;
   padding-block: 9px;

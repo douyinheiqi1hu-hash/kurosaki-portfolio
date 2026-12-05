@@ -67,6 +67,8 @@ export default function usePortfolioMotion(root, filter) {
           tl.fromTo(section.querySelectorAll('.contact-content > p, .contact-button, .contact-number'), { y: 40, autoAlpha: 0 },
             { y: 0, autoAlpha: 1, duration: 1.15, stagger: .12, clearProps: 'transform,opacity,visibility' }, .7);
         }
+        // Measure the completed timeline before the next setup job creates a trigger.
+        tl.scrollTrigger.refresh();
       }));
       // Trigger each row independently so below-fold cards aren't played unseen.
       ['.capability', '.price-card', '.stat'].forEach(selector => {
@@ -90,6 +92,7 @@ export default function usePortfolioMotion(root, filter) {
           .fromTo(row.querySelectorAll('.service-number, .service-copy'), { x: mobile ? 14 : 28, autoAlpha: 0 },
             { x: 0, autoAlpha: 1, duration: 1.1, stagger: .09, clearProps: 'transform,opacity,visibility' }, .08)
           .fromTo(row.querySelector('.service-price-reveal'), { yPercent: 110 }, { yPercent: 0, duration: 1.2, clearProps: 'transform' }, .18);
+        tl.scrollTrigger.refresh();
         // Keyboard navigation always reveals the current service immediately.
         const reveal = () => tl.progress(1);
         row.addEventListener('focusin', reveal);
@@ -111,6 +114,7 @@ export default function usePortfolioMotion(root, filter) {
             { y: 0, autoAlpha: 1, duration: 1, delay, clearProps: 'transform,opacity,visibility' }, .05)
           .fromTo(step.querySelectorAll('h4, p'), { y: 25, autoAlpha: 0 },
             { y: 0, autoAlpha: 1, duration: 1.1, stagger: .1, delay, clearProps: 'transform,opacity,visibility' }, .15);
+        tl.scrollTrigger.refresh();
       }));
       const cancelSetup = scheduleMotionSetup(context, jobs);
       return () => { cancelSetup(); clearOpeningEvents(); detailCleanups.forEach(cleanup => cleanup()); };
@@ -138,6 +142,7 @@ export default function usePortfolioMotion(root, filter) {
           y: 0, scale: 1, autoAlpha: 1, duration: 1.55, delay: (mobile ? 0 : i % 2) * .22 + .15, clearProps: 'transform,opacity,visibility',
         });
         if (curtain) tl.fromTo(curtain, { scaleY: 1, display: 'block' }, { scaleY: 0, duration: 1.45, ease: 'power3.inOut', onComplete: () => { curtain.style.display = 'none'; } }, .25 + (mobile ? 0 : i % 2) * .22);
+        tl.scrollTrigger.refresh();
         if (image && !mobile) gsap.fromTo(image, { yPercent: -3, scale: 1.1 }, { yPercent: 3, scale: 1.1, ease: 'none', scrollTrigger: {
           trigger: picture, start: 'top bottom', end: 'bottom top', scrub: .9,
         } });
