@@ -1,13 +1,7 @@
 import React from 'react';
+import { lessonPrice, privatePlans, services, trialPrice } from '../coachingCatalog';
 import './CoachingDetails.css';
-
-const services = [
-  { name: '常规直接复盘', price: '100', unit: '/ 小时', tag: 'LIVE REVIEW', description: '按小时计费，不按 Demo 数量计费，围绕实际对局问题进行复盘。' },
-  { name: '深度 Demo 复盘', price: '150', unit: '/ 小时', tag: 'DEEP ANALYSIS', description: '包含提前准备 + 一小时复盘。先单独观看 Demo 并备课，再按预约时间精讲。' },
-  { name: '1 对 1 亲自教学', price: '100', unit: '/ 小时', tag: 'PERSONAL SESSION', description: '按小时计费，定制思路、道具、枪法、战术等教学内容。' },
-  { name: '四节课套餐', price: '368', tag: 'FOUR SESSIONS', description: '四节课程，赠送一次 Demo 复盘。', bonus: '含赠送复盘' },
-  { name: '练枪专属定制 + 后续指导', price: '188', tag: 'AIM TRAINING', description: '定制练枪与热身计划，不同阶段采用不同方式，每天观看练枪录像并指导。' },
-];
+import './CourseMenu.css';
 
 const steps = [
   ['提前一天约课', '添加微信，沟通课程与时间，提前一天预约。'],
@@ -19,26 +13,62 @@ const steps = [
 ];
 
 export function BasicServices({ onConsult }) {
-  return <div className="basic-services" aria-labelledby="basic-services-title">
+  return <div id="basic-courses" className="basic-services" aria-labelledby="basic-services-title">
     <div className="coaching-subheading">
-      <div><span className="mini-label">01 / START WITH THE BASICS</span><h3 id="basic-services-title"><span className="detail-title-mask"><span className="detail-title-line">基础课与练枪计划</span></span></h3></div>
-      <p>一次复盘，一节课，或一份专属练枪计划。<br/>从你眼下最想解决的问题开始。</p>
+      <div><h3 id="basic-services-title"><span className="detail-title-mask"><span className="detail-title-line">复盘与一对一教学</span></span></h3></div>
+      <p>带一场 Demo 复盘，或约时间跟我一起练</p>
     </div>
     <div className="service-list">
       {services.map((service, index) => <article className="service-row" key={service.name}>
         <span className="service-number">0{index + 1}</span>
-        <div className="service-copy"><span className="mini-label">{service.tag}</span><h4>{service.name}{service.bonus && <small>{service.bonus}</small>}</h4><p>{service.description}</p></div>
+        <div className="service-copy"><h4>{service.name}{service.bonus && <small>{service.bonus}</small>}</h4><p>{service.description}</p>
+          {service.review && <details className="review-method">
+            <summary>一把复盘会讲多久？</summary>
+            <p>我见过陪玩店的普通魔王教学收 140 元一小时，也见过 100 元一把、平均半小时的复盘。我给 S 以下玩家看一把，通常要一小时起步，按整把收费。比如一回合交了道具还是进不了点，我会带你进图走一遍，看问题出在落点、时机还是补枪位置</p>
+          </details>}
+        </div>
         <div className="service-price" aria-label={`${service.price} 元${service.unit || ''}`}><span className="service-price-reveal"><small>¥</small>{service.price}<em>{service.unit}</em></span></div>
         <button className="service-consult" onClick={() => onConsult(service.name)} aria-label={`咨询${service.name}`}><span>咨询</span><i aria-hidden="true">↗</i></button>
         <span className="service-rule" aria-hidden="true"/>
       </article>)}
     </div>
     <div className="trial-banner">
-      <div className="trial-price"><small>¥</small>10<span>录像试听</span></div>
-      <div className="trial-copy"><h4>先听一段，再决定下一步。</h4><p>¥10 可试听内部课录像；满意后补 ¥90（合计 ¥100），预约一小时正式课。</p></div>
+      <div className="trial-price"><small>¥</small>{trialPrice}<span>录像试听</span></div>
+      <div className="trial-copy"><h4>先听一段内部课</h4><p>试听 ¥{trialPrice}，满意后补 ¥{lessonPrice - trialPrice}（合计 ¥{lessonPrice}），预约一节一对一正式课</p></div>
       <button className="button course-button" onClick={() => onConsult('¥10 内部课录像试听')}>咨询试听 <span aria-hidden="true">↗</span></button>
     </div>
   </div>;
+}
+
+export function PrivateCoaching({ onConsult }) {
+  return <section id="private-plans" aria-labelledby="private-plans-title">
+    <div className="coaching-subheading advanced-heading">
+      <div><h3 id="private-plans-title"><span className="detail-title-mask"><span className="detail-title-line">按目标段位选私教</span></span></h3></div>
+      <p>比较授课频次、训练目标和随课权益</p>
+    </div>
+    <div className="pricing-grid private-plans-grid">
+      {privatePlans.map(plan => <article className="price-card private-plan" key={plan.name}>
+        <div className="plan-heading">
+          <span className="rank-label">{plan.rank}</span>
+          <h3>{plan.name}</h3>
+          <p className="course-audience">{plan.audience}</p>
+        </div>
+        <div className="price"><span>¥</span>{plan.price}</div>
+        <div className="course-lessons"><strong>{plan.lessons}</strong><small>{plan.schedule}</small></div>
+        <div className="plan-training"><h4>怎么练</h4><p>{plan.training}</p><h4>训练目标</h4><p>{plan.goal}</p></div>
+        <div className="plan-extras">
+          <h4><b>{plan.extras.length}</b> 套随课赠送权益</h4>
+          <p className="extras-highlight">另赠{plan.surprise}</p>
+          {plan.extrasValue && <p className="extras-value">整套赠送权益价值 <strong>¥{plan.extrasValue}</strong></p>}
+          <details><summary>查看 {plan.extras.length} 项权益清单</summary>
+            <ol>{plan.extras.map(extra => <li key={extra}>{extra}</li>)}</ol>
+          </details>
+        </div>
+        <button className="button course-button" onClick={() => onConsult(plan.name)} aria-label={`咨询${plan.name}`}>咨询这门课程 <span aria-hidden="true">↗</span></button>
+      </article>)}
+    </div>
+    <p className="pricing-note">课程周期和近期可约时间，请在报名前与我确认</p>
+  </section>;
 }
 
 export function BookingProcess({ onConsult }) {

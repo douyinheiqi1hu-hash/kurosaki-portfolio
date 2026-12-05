@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.opening')).display === 'flex');
     await page.screenshot({ path: 'qa/opening.png' });
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.opening')).display === 'none');
-    assert.equal(await page.locator('.border-glow-card').count(), 7);
+    assert.equal(await page.locator('.border-glow-card').count(), 9);
     assert.equal(await page.locator('h1 .title-line').count(), 2);
     await page.waitForFunction(() => !document.querySelector('video').paused);
     await page.screenshot({ path: 'qa/motion-home.png' });
@@ -35,8 +35,8 @@ const assert = require('node:assert/strict');
     await page.getByRole('button', { name: '教学成果', exact: true }).click();
     assert.equal(await page.locator('.project-glow').count(), 1);
     await page.locator('.feedback-card').click(); await page.waitForSelector('dialog[open]'); await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: '全部06', exact: true }).click();
-    assert.equal(await page.locator('.project-glow').count(), 6);
+    await page.getByRole('button', { name: '全部08', exact: true }).click();
+    assert.equal(await page.locator('.project-glow').count(), 8);
     for (const section of ['strength', 'coaching', 'contact']) {
       await page.locator('#' + section + ' h2').scrollIntoViewIfNeeded();
       await page.waitForFunction(id => getComputedStyle(document.querySelector('#' + id + ' .title-line')).transform === 'none', section);
@@ -56,6 +56,6 @@ const assert = require('node:assert/strict');
     await page.screenshot({ path: 'qa/motion-mobile.png' });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     assert.deepEqual(errors, []);
-    console.log('PASS: opening sequence, autoplay, seven glow cards, directional hover, section titles, filtered reveals, clickable cards, reduced motion, deep links and mobile layout.');
+    console.log('PASS: opening sequence, autoplay, nine glow cards, directional hover, section titles, filtered reveals, clickable cards, reduced motion, deep links and mobile layout.');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

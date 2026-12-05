@@ -1,0 +1,43 @@
+.coaching { background: #171714; }
+.coaching .service-copy p { color: #c7c3b7; font-size: 14px; }
+.course-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.course-links a { padding: 12px 15px; border: 1px solid #706557; font-size: 14px; color: #ffe2ca; }
+.course-links a:hover { border-color: #ffad72; }
+#basic-courses, #private-plans { scroll-margin-top: 110px; }
+.review-method { margin-top: .65rem; }
+.review-method summary, .plan-extras summary {
+  color: #ffc498;
+  cursor: pointer;
+  padding-block: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.coaching #private-plans { scroll-margin-top: 6rem; }
+.private-plans-grid { gap: clamp(12px, 1.4vw, 24px); }
+.private-plan { background: #211f1b; padding: clamp(20px, 2.2vw, 38px); }
+.private-plan:first-child { border-top: 3px solid #f5945a; padding-top: calc(clamp(20px, 2.2vw, 38px) - 2px); }
+.rank-label { color: #ffba8d; font-size: 13px; font-weight: 700; }
+.plan-heading h3 { font-weight: 650; line-height: 1.35; margin: .65rem 0; }
+.plan-heading .course-audience, .plan-training p { color: #c8c4b9; font-size: 14px; line-height: 1.75; }
+.private-plan .price { font-weight: 600; line-height: 1; margin-block: 24px; }
+.private-plan .course-lessons small { color: #b4afa2; font-size: 12px; }
+.plan-training { flex: 1; padding-bottom: 1.5rem; }
+.plan-training h4 { color: #f7e4d5; margin: 1.1rem 0 .3rem; font-size: 14px; }
+.plan-training p { margin: 0; }
+.plan-extras { background: #322920; border-left: 2px solid #ef9c61; padding: 16px; margin: 0 0 20px; }
+.plan-extras h4 { font-size: 16px; margin: 0 0 5px; }
+.plan-extras h4 b { font: 700 32px/1 Arial, sans-serif; color: #ffad72; }
+.plan-extras p { margin: 6px 0; font-size: 14px; }
+.extras-value strong { color: #ffbf83; }
+.plan-extras details { border-top: 1px solid #695340; margin-top: 12px; }
+.plan-extras ol { padding-left: 1.4rem; margin: .4rem 0 0; }
+.plan-extras li { color: #e4dcd0; font-size: 14px; padding-left: .15rem; margin-bottom: .25rem; }
+.plan-extras li::before { content: none; }
+.private-plan .course-button { min-height: 46px; }
+@media (min-width: 761px) {
+  .plan-heading { min-height: 116px; }
+}
+@media (max-width: 760px) {
+  .private-plan { padding: 24px; }
+  .plan-heading .course-audience { min-height: 0; }
+}

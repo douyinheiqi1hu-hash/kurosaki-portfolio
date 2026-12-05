@@ -1,6 +1,8 @@
 from pathlib import Path
 p=Path('src/main.jsx')
 s=p.read_text(encoding='utf-8')
+if 'id="coaching"' in s:
+    raise SystemExit('Coaching is already integrated. Current prices live in src/coachingCatalog.js.')
 s=s.replace("['strength','我的优势']", "['strength','我的优势'], ['coaching','教学课程']")
 s=s.replace('poster="/assets/tactical-poster.svg"><source src="/assets/tactical.webm" type="video/webm"', 'poster="/assets/gameplay-poster.jpg"><source src="/assets/gameplay.mp4" type="video/mp4"')
 s=s.replace("{filter !== '赛事荣誉' && <><button className=\"project-card teaching-card\"", "{filter !== '教学成果' && <button className=\"project-card teaching-card\"")

@@ -1,0 +1,39 @@
+.image-modal.honor-gallery { padding: clamp(14px, 3vw, 30px); }
+.honor-gallery .honor-gallery-result {
+  margin-bottom: 16px;
+  color: #f2eee3;
+  font-weight: 650;
+  font-size: clamp(17px, 2vw, 24px);
+}
+.honor-gallery figure { margin: 14px 0 0; }
+.honor-gallery figure img { width: 100%; height: auto; }
+.honor-gallery figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 20px;
+  padding-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.honor-gallery figcaption a { color: #ffb493; text-decoration: underline; text-underline-offset: 4px; }
+.honor-gallery-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.honor-gallery-tabs button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #65695e;
+  color: #dddcd4;
+}
+.honor-gallery-tabs button[aria-pressed="true"] {
+  background: #f4d9c2;
+  border-color: #f4d9c2;
+  color: #201c18;
+}
+.honor-gallery-tabs button:focus-visible, .honor-gallery a:focus-visible {
+  outline: 2px solid #ffa877;
+  outline-offset: 3px;
+}
+#work .filters { flex-wrap: wrap; row-gap: 3px; }
+.honor-card .project-tag { max-width: calc(100% - 32px); }
+.honor-card .project-info h3 { line-height: 1.45; }

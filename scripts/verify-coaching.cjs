@@ -9,7 +9,7 @@ const fs = require('node:fs');
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('http://127.0.0.1:5173/#coaching');
-    const expected = [['常规直接复盘', '100'], ['深度 Demo 复盘', '150'], ['1 对 1 亲自教学', '100'], ['四节课套餐', '368'], ['练枪专属定制 + 后续指导', '188']];
+    const expected = [['常规复盘 + 跑图 + 总结指导', '150'], ['1 对 1 亲自教学', '150'], ['四节课套餐', '538'], ['八节课套餐', '988'], ['练枪专属定制 + 后续指导', '188']];
     assert.equal(await page.locator('.service-row').count(), 5);
     for (const [name, price] of expected) {
       const row = page.locator('.service-row').filter({ hasText: name });
@@ -19,11 +19,25 @@ const fs = require('node:fs');
       assert((await page.locator('dialog').innerText()).includes('18678161572'));
       await page.keyboard.press('Escape');
     }
-    assert((await page.locator('.trial-copy').innerText()).includes('满意后补 ¥90（合计 ¥100）'));
+    assert((await page.locator('.trial-copy').innerText()).includes('满意后补 ¥140（合计 ¥150）'));
     await page.getByRole('button', { name: '咨询试听', exact: false }).click();
     assert.equal(await page.locator('dialog h2').innerText(), '¥10 内部课录像试听');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.price-card').count(), 3);
+    for (const [index, quantity] of [10, 8, 8].entries()) {
+      const plan = page.locator('.price-card').nth(index);
+      const extras = plan.locator('.plan-extras');
+      assert.equal(await extras.locator('strong').count(), index === 0 ? 1 : 0);
+      assert.match(await extras.locator('.extras-highlight').innerText(), /神秘/);
+      await extras.locator('summary').click();
+      assert.equal(await extras.getByRole('listitem').count(), quantity);
+      assert.match(await extras.locator('ol').innerText(), /AI 基础指导/);
+      if (!index) {
+        assert.match(await extras.innerText(), /4888/);
+        assert.match(await extras.locator('ol').innerText(), /比赛指导/);
+      }
+      await extras.locator('summary').click();
+    }
     assert.equal(await page.locator('.booking-step').count(), 6);
     await page.getByRole('button', { name: '添加微信，预约课程', exact: false }).click();
     assert.equal(await page.locator('dialog h2').innerText(), '课程预约');
@@ -56,6 +70,6 @@ const fs = require('node:fs');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await page.locator('.service-price-reveal').first().evaluate(el => getComputedStyle(el).transform), 'none');
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ result: 'PASS', checks: ['five services and correct contact context', 'recorded trial and 90 yuan top-up', 'existing three plans retained', 'six visible booking steps', '1277/887/390 layouts', 'desktop/mobile scroll reveals', 'reduced-motion cleanup', 'no page errors'] }, null, 2));
+    console.log(JSON.stringify({ result: 'PASS', checks: ['five services and correct contact context', 'recorded trial and 140 yuan top-up', 'existing three plans retained', 'six visible booking steps', '1277/887/390 layouts', 'desktop/mobile scroll reveals', 'reduced-motion cleanup', 'no page errors'] }, null, 2));
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

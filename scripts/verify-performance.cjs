@@ -39,7 +39,7 @@ const assert = require('node:assert/strict');
     const counts=[];
     for(let i=0;i<4;i++){
       await page.getByRole('button',{name:'教学成果',exact:true}).click();await page.waitForTimeout(200);
-      await page.getByRole('button',{name:'全部06',exact:true}).click();await page.waitForTimeout(2000);
+      await page.getByRole('button',{name:'全部08',exact:true}).click();await page.waitForTimeout(2000);
       counts.push(await getTriggers());
     }
     assert(counts[0]>0,'Must inspect the active ScrollTrigger module');
