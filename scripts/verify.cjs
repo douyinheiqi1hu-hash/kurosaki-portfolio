@@ -10,9 +10,9 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:5173/';
  const checkPortrait = async () => {
    await page.waitForFunction(() => document.querySelector('#home .stage canvas')?.style.opacity === '1');
    if (await page.locator('#home video, .opening').count()) throw Error('Legacy opening found');
-   if (!await page.getByRole('button',{name:'继续背景动画'}).isVisible()) throw Error('Reduced motion ignored');
+   await page.getByRole('button',{name:'继续背景动画'}).waitFor({timeout:7000});
    const portrait = await page.locator('#home .stage').evaluate(async stage => {
-     const url = getComputedStyle(stage).backgroundImage.match(/url\(["']?([^"')]+)/)?.[1];
+     const url = document.querySelector('link[rel="preload"][as="image"]').href;
      const image = new Image();
      image.src = url;
      await image.decode();

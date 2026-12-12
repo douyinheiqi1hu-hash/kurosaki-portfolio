@@ -107,15 +107,15 @@ export function makePortrait(image) {
   coat.fill(new Path2D('M937 1080 L1075 872 L1150 765 L1222 726 L1222 686 L1316 642 L1383 648 L1390 582 L1557 451 L1576 530 Q1791 466 1797 547 L1821 609 L1867 650 L1920 817 L1920 1080Z'));
   coat.globalCompositeOperation = 'destination-out';
   coat.fill(arm);
-  return (c, t) => {
+  return (c, t, quiet = false) => {
     const idle = Math.max(0,t - 2.6);
     const breath = Math.sin(idle*1.18);
-    const wind = 1 - smooth(.1, 1.28, t);
-    const hit = peak(1,1.23,1.66,t);
+    const wind = quiet ? 0 : 1 - smooth(.1, 1.28, t);
+    const hit = quiet ? 0 : peak(1,1.23,1.66,t);
     const drift = Math.sin(idle*.78);
     // Ink cuts diagonally across the frame, then the rim light lifts.
     c.save();
-    const cut = -1350 + smooth(.23, 1.24, t) * 3470;
+    const cut = quiet ? 2120 : -1350 + smooth(.23, 1.24, t) * 3470;
     c.beginPath();
     c.moveTo(-1000,0); c.lineTo(cut,0); c.lineTo(cut+960,1100); c.lineTo(-1000,1100);
     c.clip();
@@ -132,9 +132,9 @@ export function makePortrait(image) {
     c.rotate(-.126 * wind + .012 * hit + .005 * drift);
     c.translate(-1456, -591);
     face.draw(c);
-    lensLight(c,t,idle);
+    lensLight(c,quiet ? 3 : t,idle);
     c.restore();
-    const lift = 1 - smooth(.45,1.16,t);
+    const lift = quiet ? .14*(1-smooth(.32,1.75,t)) : 1 - smooth(.45,1.16,t);
     c.translate(912,1024);
     c.rotate(-.39*lift + .021*hit + .002*drift);
     c.translate(-912 - 48*lift, -1024 + 155*lift - 5*hit);

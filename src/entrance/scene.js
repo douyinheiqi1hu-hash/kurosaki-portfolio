@@ -78,10 +78,21 @@ export function createScene(canvas, image) {
     edgeShade.addColorStop(0,'#0000');
     edgeShade.addColorStop(1,'#000');
   }
-  function frame(t, pointer) {
+  function frame(t, pointer, quiet = false) {
     c.setTransform(1,0,0,1,0,0);
     c.fillStyle = '#000';
     c.fillRect(0,0,canvas.width,canvas.height);
+    if (quiet) {
+      // One gentle entrance with a locked camera and no strobe or debris.
+      c.setTransform(scale,0,0,scale,left,top);
+      drawPortrait(c,Math.min(t,2.3),true);
+      c.resetTransform();
+      c.fillStyle = edgeShade;
+      c.fillRect(0,0,canvas.width,canvas.height);
+      c.fillStyle = 'rgba(0,0,0,' + .9*(1-smooth(0,1.45,t)) + ')';
+      c.fillRect(0,0,canvas.width,canvas.height);
+      return;
+    }
     const start = 1-smooth(0,1.2,t);
     const impact = smooth(1.13,1.25,t) * (1-smooth(1.25,2.35,t));
     const recoil = (1-phase(1.2,1.55,t)) * phase(1.14,1.2,t);

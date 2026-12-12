@@ -12,51 +12,79 @@ export default function Entrance() {
   useLayoutEffect(() => {
     const el = canvas.current;
     const media = matchMedia('(prefers-reduced-motion: reduce)');
-    let manual = media.matches, visible = false, destroyed = false;
-    let scene, raf, last;
-    let time = manual || (location.hash && location.hash !== '#home') ? 4.3 : 0;
+    // Start the clock on the first visible frame, even after a deep link.
+    const quietEnd = 2.3;
+    let manual = false, visible = false, destroyed = false;
+    let quiet = media.matches, time = 0, scene, raf, last;
+    const finished = () => quiet && time >= quietEnd;
     const pos = { x:0, y:0 }, target = { x:0, y:0 };
     const paint = () => {
       if (!scene) return;
-      scene.frame(time,pos);
+      scene.frame(time,pos,quiet);
       el.style.opacity = 1;
     };
     const loop = now => {
-      raf = requestAnimationFrame(loop);
-      if (last && now-last < (time < 2.6 ? 15 : 1000/30 - 1)) return;
-      time += last ? Math.min(.085, (now-last)/1000) : 0;
-      last = now;
-      pos.x += (target.x-pos.x)*.095;
-      pos.y += (target.y-pos.y)*.095;
-      paint();
+      if (!last || now-last >= (time < 2.6 ? 15 : 1000/30 - 1)) {
+        time += last ? Math.min(.085, (now-last)/1000) : 0;
+        last = now;
+        pos.x += (target.x-pos.x)*.095;
+        pos.y += (target.y-pos.y)*.095;
+        paint();
+      }
+      if (finished()) setPaused(true);
+      else raf = requestAnimationFrame(loop);
     };
     const sync = () => {
       cancelAnimationFrame(raf);
       last = 0;
-      if (!manual && scene && visible && !document.hidden) raf = requestAnimationFrame(loop);
+      setPaused(manual || finished());
+      if (!manual && !finished() && scene && visible && !document.hidden) raf = requestAnimationFrame(loop);
     };
-    const pause = value => { manual = value; setPaused(value); sync(); };
-    const change = () => {
-      time = 4.3;
+    const restart = () => {
+      time = 0;
+      quiet = media.matches;
       pos.x = pos.y = target.x = target.y = 0;
-      pause(media.matches);
       paint();
+      sync();
+    };
+    const restore = event => {
+      if (event.persisted && !manual) restart();
+      else sync();
+    };
+    const home = () => {
+      if (!manual && (!location.hash || location.hash === '#home')) restart();
+    };
+    const change = () => {
+      quiet = media.matches;
+      if (quiet) time = quietEnd;
+      pos.x = pos.y = target.x = target.y = 0;
+      paint();
+      sync();
     };
     const move = e => {
-      if (manual || e.pointerType !== 'mouse' || !visible) return;
+      if (manual || quiet || e.pointerType !== 'mouse' || !visible) return;
       target.x = e.clientX/window.innerWidth*2-1;
       target.y = e.clientY/window.innerHeight*2-1;
     };
     controls.current = {
-      toggle: () => pause(!manual),
-      replay: () => { time = 0; pause(false); paint(); }
+      toggle: () => {
+        if (finished()) quiet = false;
+        else manual = !manual;
+        sync();
+      },
+      replay: () => { manual = false; restart(); }
     };
-    setPaused(manual);
-    const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    const watch = new IntersectionObserver(entries => {
+      const entry = entries.at(-1);
+      visible = entry.isIntersecting && entry.intersectionRatio >= .2;
+      sync();
+    }, { threshold: .2 });
     watch.observe(el);
     const size = new ResizeObserver(() => { scene?.resize(); paint(); });
     size.observe(el);
     document.addEventListener('visibilitychange',sync);
+    window.addEventListener('pageshow',restore);
+    window.addEventListener('hashchange',home);
     media.addEventListener('change',change);
     window.addEventListener('pointermove',move,{passive:true});
     const image = new Image();
@@ -74,11 +102,13 @@ export default function Entrance() {
       size.disconnect();
       media.removeEventListener('change',change);
       document.removeEventListener('visibilitychange',sync);
+      window.removeEventListener('pageshow',restore);
+      window.removeEventListener('hashchange',home);
       window.removeEventListener('pointermove',move);
     };
   }, []);
   return <>
-    <div className="stage" aria-hidden="true">
+    <div className={failed ? 'stage fallback' : 'stage'} aria-hidden="true">
       <canvas ref={canvas} />
     </div>
     {!failed && <div className="transport">
