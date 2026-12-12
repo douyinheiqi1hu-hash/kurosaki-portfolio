@@ -1,11 +1,29 @@
 const {chromium}=require('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const fs=require('node:fs');
+const baseURL = process.env.BASE_URL || 'http://127.0.0.1:5173/';
 (async()=>{
  fs.mkdirSync('qa',{recursive:true});
  const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
  const context=await browser.newContext({viewport:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write'],reducedMotion:'reduce'});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
- await page.goto('http://127.0.0.1:5173/');await page.waitForSelector('.project-card');await page.evaluate(()=>document.fonts.ready);
+ await page.goto(baseURL);await page.waitForSelector('.project-card');await page.evaluate(()=>document.fonts.ready);
+ const checkPortrait = async () => {
+   await page.waitForFunction(() => document.querySelector('#home .stage canvas')?.style.opacity === '1');
+   if (await page.locator('#home video, .opening').count()) throw Error('Legacy opening found');
+   if (!await page.getByRole('button',{name:'继续背景动画'}).isVisible()) throw Error('Reduced motion ignored');
+   const portrait = await page.locator('#home .stage').evaluate(async stage => {
+     const url = getComputedStyle(stage).backgroundImage.match(/url\(["']?([^"')]+)/)?.[1];
+     const image = new Image();
+     image.src = url;
+     await image.decode();
+     const canvas = stage.querySelector('canvas');
+     return {url, width:canvas.width, height:canvas.height, original:image.naturalWidth};
+   });
+   if (!portrait.url.endsWith('/assets/focus.webp') || !portrait.original || !portrait.width || !portrait.height) throw Error('Missing portrait fallback');
+   return portrait;
+ };
+ const desktop = await checkPortrait();
+ await page.locator('#home').screenshot({path:'qa/hero-portrait.png'});
  await page.evaluate(async()=>{await Promise.all([...document.images].map(async i=>{i.loading='eager';await i.decode()}))});
  await page.screenshot({path:'qa/desktop.png',fullPage:true});
  if(await page.locator('.project-card').count()!==8)throw Error('Expected eight projects');
@@ -27,13 +45,13 @@ const fs=require('node:fs');
  if(await page.locator('.price-card').count()!==3)throw Error('Missing courses');
  for(const [i,price] of ['1388','1888','2888'].entries()){if(!(await page.locator('.price').nth(i).innerText()).includes(price))throw Error('Wrong price');await page.locator('.price-card').nth(i).getByRole('button').click();await page.waitForSelector('dialog[open]');if(!(await page.locator('dialog h2').innerText()).includes(await page.locator('.price-card h3').nth(i).innerText()))throw Error('Wrong course context');await page.keyboard.press('Escape')}
  await page.locator('#coaching').screenshot({path:'qa/pricing.png'});
- const video=await page.locator('video').evaluate(v=>({readyState:v.readyState,duration:v.duration,src:v.currentSrc,error:v.error?.message}));if(video.error||video.readyState<2||!video.src.endsWith('/gameplay-desktop.mp4'))throw Error('Video failed '+JSON.stringify(video));
- await page.locator('video').evaluate(v=>{v.currentTime=10});await page.waitForFunction(()=>!document.querySelector('video').seeking);await page.locator('#home').screenshot({path:'qa/hero-gameplay.png'});
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Desktop overflow');
- await page.setViewportSize({width:390,height:844});await page.goto('http://127.0.0.1:5173/');await page.evaluate(async()=>{await Promise.all([...document.images].map(async i=>{i.loading='eager';await i.decode()}))});await page.screenshot({path:'qa/mobile.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});await page.goto(baseURL);
+ const mobile = await checkPortrait();
+ await page.evaluate(async()=>{await Promise.all([...document.images].map(async i=>{i.loading='eager';await i.decode()}))});await page.screenshot({path:'qa/mobile.png',fullPage:true});
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Mobile overflow');
  await page.getByRole('button',{name:'切换导航'}).click();await page.getByRole('link',{name:'关于我',exact:true}).click();if(await page.locator('.menu-toggle').getAttribute('aria-expanded')!=='false')throw Error('Menu did not close');
  if(errors.length)throw Error(errors.join('\n'));
- console.log(JSON.stringify({result:'PASS',checks:['8 project cards','category filters','image modals','Escape dismissal','WeChat clipboard','video loaded','desktop and mobile overflow','mobile navigation'],video},null,2));
+ console.log(JSON.stringify({result:'PASS',checks:['8 project cards','category filters','image modals','Escape dismissal','WeChat clipboard','portrait canvas and WebP fallback','desktop and mobile overflow','mobile navigation'],desktop,mobile},null,2));
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

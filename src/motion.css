@@ -1,10 +1,3 @@
-.opening{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;flex-direction:column;gap:24px;background:#141710;pointer-events:none}
-.opening-meta{position:absolute;top:42px;left:4vw;right:4vw;display:flex;justify-content:space-between;font:10px Consolas,monospace;letter-spacing:2px;color:#929b84}
-.opening-mask{overflow:hidden;padding:.1em 0}
-.opening-word{display:block;font:bold clamp(44px,12vw,200px)/1 Arial,sans-serif;letter-spacing:-.065em;transform-origin:left center;color:#ecebdf}
-.opening-word i{font-style:normal;color:var(--accent)}
-.opening-rule{height:2px;width:clamp(220px,42vw,720px);background:var(--accent);transform-origin:left center}
-.opening-caption{font:9px Consolas,monospace;letter-spacing:4px;color:#9aab86}
 .title-mask{display:block;overflow:hidden;overflow:clip;padding-bottom:.13em;margin-bottom:-.13em}
 .title-line{display:block;transform-origin:left bottom}
 .profile-glow{width:100%;max-width:470px;align-self:center}
@@ -20,7 +13,7 @@
 .project-glow .project-card:hover .project-image>img{transform:none}
 .project-glow .project-card:hover .open-icon{transform:rotate(45deg);transition:transform .65s cubic-bezier(.22,1,.36,1),background .3s}
 @media(min-width:1800px){.profile-glow{max-width:550px}}
-@media(max-width:760px){.profile-glow{max-width:none}.opening-meta{top:28px;font-size:8px;letter-spacing:1px}.opening-caption{font-size:8px;letter-spacing:2px}.project-glow .project-info{padding:18px 14px 22px}.project-glow .project-info h3{font-size:17px}}
-@media(prefers-reduced-motion:reduce){.opening{display:none!important}.image-curtain{display:none!important}}
+@media(max-width:760px){.profile-glow{max-width:none}.project-glow .project-info{padding:18px 14px 22px}.project-glow .project-info h3{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.image-curtain{display:none!important}}
 /* Avoid sampling a moving video through a large blur on small-screen GPUs. */
 @media(max-width:760px){.header{background:rgba(15,18,14,.96);backdrop-filter:none;-webkit-backdrop-filter:none}.project-tag{background:#101410e8;backdrop-filter:none}}

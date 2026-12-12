@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { scheduleRefresh, scheduleMotionSetup } from './motionScheduler';
@@ -7,7 +7,6 @@ gsap.registerPlugin(ScrollTrigger);
 const ease = 'power4.out';
 
 export default function usePortfolioMotion(root, filter) {
-  const openingPlayed = useRef(false);
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
     const element = root.current;
@@ -15,43 +14,17 @@ export default function usePortfolioMotion(root, filter) {
     mm.add({ desktop: '(min-width: 761px)', mobile: '(max-width: 760px)', reduce: '(prefers-reduced-motion: reduce)' }, context => {
       const { mobile, reduce } = context.conditions;
       if (reduce) return;
-      const opening = element.querySelector('.opening');
-      const shouldOpen = !openingPlayed.current && window.scrollY < 120 && (!location.hash || location.hash === '#home');
-      openingPlayed.current = true;
-      let clearOpeningEvents = () => {};
-      const intro = gsap.timeline({ defaults: { ease }, onComplete: () => { opening.style.display = 'none'; clearOpeningEvents(); } });
-      if (shouldOpen) {
-        gsap.set(opening, { display: 'flex', yPercent: 0 });
-        intro.fromTo(q('.opening-word'), { yPercent: 115, scaleX: .72, rotate: 3 }, { yPercent: 0, scaleX: 1, rotate: 0, duration: 1.05 }, 0)
-          .fromTo(q('.opening-rule'), { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'power2.inOut' }, .1)
-          .to(q('.opening-word'), { yPercent: -120, duration: .9, ease: 'power3.inOut' }, 1.05)
-          .to(opening, { yPercent: -100, duration: 1.35, ease: 'power3.inOut' }, 1.12)
-          .fromTo(q('.hero-video'), { scale: 1.13 }, { scale: 1, duration: 2.4, clearProps: 'transform' }, 1.2)
-          .fromTo(q('.hero h1 .title-line'), { yPercent: 115, scaleX: .78, scaleY: 1.18, rotate: 4 }, { yPercent: 0, scaleX: 1, scaleY: 1, rotate: 0, duration: 1.65, stagger: .18, clearProps: 'transform' }, 1.5)
-          .fromTo(q('.eyebrow, .hero-intro, .role-line, .hero-actions'), { y: 35, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: .12, clearProps: 'transform,opacity,visibility' }, 2.1)
-          .fromTo(q('.hero-bottom'), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, clearProps: 'transform,opacity,visibility' }, 2.5);
-      }
-      // Scroll/keyboard intent skips the curtain without locking the page.
-      const skipOpening = () => { if (intro.isActive()) intro.progress(1); };
-      const skipKey = e => { if (['Tab', 'Escape', 'PageDown', 'ArrowDown', ' '].includes(e.key)) skipOpening(); };
-      if (shouldOpen) {
-        const links = element.querySelectorAll('.header a, .hero-actions a');
-        window.addEventListener('wheel', skipOpening, { passive: true });
-        window.addEventListener('touchstart', skipOpening, { passive: true });
-        window.addEventListener('keydown', skipKey);
-        links.forEach(link => link.addEventListener('click', skipOpening));
-        clearOpeningEvents = () => {
-          window.removeEventListener('wheel', skipOpening);
-          window.removeEventListener('touchstart', skipOpening);
-          window.removeEventListener('keydown', skipKey);
-          links.forEach(link => link.removeEventListener('click', skipOpening));
-        };
+      if (window.scrollY < 120 && (!location.hash || location.hash === '#home')) {
+        gsap.timeline({ defaults: { ease, clearProps: 'transform,opacity' } })
+          .from(q('.byline'), { x: -45, opacity: 0, duration: .7 }, 0)
+          .from(q('.eyebrow, .hero .role, .hero-intro, .hero-actions'), { y: 18, opacity: 0, duration: .65, stagger: .07 }, .08)
+          .from(q('.signature'), { x: -24, scaleX: .5, opacity: 0, duration: .5 }, .86);
       }
       const jobs = [];
       const detailCleanups = [];
       q('main > section:not(#home)').forEach(section => jobs.push(() => {
         const heading = section.querySelector('h2');
-        if (!heading) return;
+        if (!heading?.querySelector('.title-line')) return;
         const tl = gsap.timeline({ scrollTrigger: { trigger: heading, start: 'top 87%', once: true }, defaults: { ease } });
         tl.fromTo(section.querySelectorAll('h2 .title-line'), { yPercent: 112, rotate: mobile ? 2 : 4, scaleX: .84 },
           { yPercent: 0, rotate: 0, scaleX: 1, duration: 1.5, stagger: .16, clearProps: 'transform' });
@@ -117,7 +90,7 @@ export default function usePortfolioMotion(root, filter) {
         tl.scrollTrigger.refresh();
       }));
       const cancelSetup = scheduleMotionSetup(context, jobs);
-      return () => { cancelSetup(); clearOpeningEvents(); detailCleanups.forEach(cleanup => cleanup()); };
+      return () => { cancelSetup(); detailCleanups.forEach(cleanup => cleanup()); };
     }, root);
     const refresh = scheduleRefresh;
     let alive = true;

@@ -8,7 +8,7 @@ const fs = require('node:fs');
     const page = await browser.newPage({ viewport: { width: 1277, height: 884 }, reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto('http://127.0.0.1:5173/#coaching');
+    await page.goto((process.env.BASE_URL || 'http://127.0.0.1:5173/') + '#coaching');
     const expected = [['常规复盘 + 跑图 + 总结指导', '150'], ['1 对 1 亲自教学', '150'], ['四节课套餐', '538'], ['八节课套餐', '988'], ['练枪专属定制 + 后续指导', '188']];
     assert.equal(await page.locator('.service-row').count(), 5);
     for (const [name, price] of expected) {
@@ -55,7 +55,7 @@ const fs = require('node:fs');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     for (const width of [1277, 390]) {
       await page.setViewportSize({ width, height: 884 });
-      await page.goto('http://127.0.0.1:5173/#coaching');
+      await page.goto((process.env.BASE_URL || 'http://127.0.0.1:5173/') + '#coaching');
       await page.waitForTimeout(1000);
       for (const selector of ['.service-row', '.booking-step']) {
         for (const card of await page.locator(selector).all()) {

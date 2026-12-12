@@ -1,19 +1,42 @@
 const { chromium } = require('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const assert = require('node:assert/strict');
+const baseURL = process.env.BASE_URL || 'http://127.0.0.1:5173/';
 (async () => {
   const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto('http://127.0.0.1:5173/');
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.opening')).display === 'flex');
-    await page.screenshot({ path: 'qa/opening.png' });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.opening')).display === 'none');
+    await page.goto(baseURL);
+    const stage = page.locator('#home .stage canvas');
+    const sample = () => stage.evaluate(canvas => {
+      const small = document.createElement('canvas');
+      small.width = 96;
+      small.height = 54;
+      small.getContext('2d').drawImage(canvas, 0, 0, small.width, small.height);
+      return small.toDataURL();
+    });
+    await page.waitForFunction(() => document.querySelector('#home .stage canvas')?.style.opacity === '1');
+    assert.equal(await page.locator('.opening, #home video').count(), 0);
+    const opening = await sample();
+    await page.screenshot({ path: 'qa/entrance-start.png' });
     assert.equal(await page.locator('.border-glow-card').count(), 9);
-    assert.equal(await page.locator('h1 .title-line').count(), 2);
-    await page.waitForFunction(() => !document.querySelector('video').paused);
+    assert.equal(await page.locator('h1 .byline img[alt="黑崎"]').count(), 1);
+    assert.match(await page.locator('h1 .role').innerText(), /CS2\s*私人教练/);
+    await page.waitForFunction(() => {
+      const signature = document.querySelector('.byline .signature');
+      return signature?.naturalWidth && getComputedStyle(signature).opacity === '1' && getComputedStyle(signature).transform === 'none';
+    });
+    await page.waitForTimeout(900);
+    assert.notEqual(await sample(), opening, 'Autoplay must advance the portrait');
     await page.screenshot({ path: 'qa/motion-home.png' });
+    await page.getByRole('button',{name:'暂停背景动画'}).click();
+    const paused = await sample();
+    await page.waitForTimeout(180);
+    assert.equal(await sample(), paused, 'Manual pause must freeze the painted frame');
+    await page.getByRole('button',{name:'重播出场动画'}).click();
+    assert(await page.getByRole('button',{name:'暂停背景动画'}).isVisible());
+    assert.notEqual(await sample(), paused, 'Replay must restart the entrance from pause');
     await page.getByRole('link', { name: '关于我', exact: true }).click();
     await page.waitForFunction(() => getComputedStyle(document.querySelector('#about .title-line')).transform === 'none');
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.profile-glow')).opacity === '1');
@@ -43,19 +66,23 @@ const assert = require('node:assert/strict');
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('http://127.0.0.1:5173/');
-    assert.equal(await page.locator('.opening').isVisible(), false);
+    await page.goto(baseURL);
+    await page.waitForFunction(() => document.querySelector('#home .stage canvas')?.style.opacity === '1');
+    assert(await page.getByRole('button',{name:'继续背景动画'}).isVisible());
+    const still = await sample();
+    await page.waitForTimeout(300);
+    assert.equal(await sample(), still, 'Reduced motion must show a static portrait');
     assert.equal(await page.locator('.image-curtain').first().isVisible(), false);
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('http://127.0.0.1:5173/#about');
-    assert.equal(await page.locator('.opening').isVisible(), false);
+    await page.goto(new URL('#about',baseURL).href);
+    await page.waitForFunction(() => Math.abs(document.querySelector('#about').getBoundingClientRect().top) < 120);
     await page.locator('.profile-glow').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.profile-glow')).transform === 'none');
     await page.screenshot({ path: 'qa/motion-mobile.png' });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     assert.deepEqual(errors, []);
-    console.log('PASS: opening sequence, autoplay, nine glow cards, directional hover, section titles, filtered reveals, clickable cards, reduced motion, deep links and mobile layout.');
+    console.log('PASS: portrait autoplay, pause, replay, nine glow cards, directional hover, section titles, filtered reveals, clickable cards, reduced motion, deep links and mobile layout.');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
